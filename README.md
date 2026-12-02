@@ -43,7 +43,7 @@ ts-monorepo/
 Clone the repository:
 
 ```bash
-git clone https://github.com/<username>/ts-monorepo.git
+git clone <repo>
 cd ts-monorepo
 ```
 
