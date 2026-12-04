@@ -1,1 +1,17 @@
-// move all the common ts configs to here and extend this in other projects in the workspace
+// move all the common ts configs to here and extend this in other projects in the workspace\
+
+{
+  "compilerOptions": {
+    // Type checking
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+
+    // Module and language behavior
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noUncheckedSideEffectImports": true
+  }
+}
