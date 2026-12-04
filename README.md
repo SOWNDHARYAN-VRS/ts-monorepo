@@ -13,7 +13,10 @@ ts-monorepo/
 ├── packages/
 │   └── utils/               # Shared utility functions and modules
 │
-├── package.json             # Root workspace configuration
+├── eslint.config.mjs        # Shared ESLint configuration
+├── .prettierrc              # Shared Prettier configuration
+├── .prettierignore          # Shared Prettier ignore rules
+├── package.json             # Root package and workspace scripts
 ├── pnpm-workspace.yaml      # pnpm workspace definition
 ├── tsconfig.base.json       # Shared TypeScript configuration
 └── README.md
@@ -23,13 +26,15 @@ ts-monorepo/
 
 - **pnpm Workspaces** – Manage multiple applications and packages in a single repository.
 - **Shared TypeScript Configuration** – Centralized base TypeScript configuration for all projects. *
+- **ESLint** – Shared linting configuration with TypeScript support.
+- **Prettier** – Centralized code formatting and ignore rules.
 - **React Starter Application** – Frontend application template. *
 - **Express.js Starter Application** – Backend application template. *
 - **Reusable Shared Packages** – Create and maintain shared utilities and libraries.
 - **Workspace Build Commands** – Build individual projects or all workspace projects.
 - **Package Exports** – Import shared packages through properly configured package exports. *
 
-**Note**: Features with this * symbol are not fully implemented
+**Note:** Features marked with * are not fully implemented.
 
 ## Getting Started
 
@@ -82,9 +87,92 @@ Run the build command recursively across all workspace projects:
 pnpm -r build
 ```
 
-**Note:** Make sure dependent packages are built before the applications that consume them. You can use pnpm's topological execution with `--sort` (enabled by default for recursive commands).
+pnpm uses topological execution for recursive commands by default. Workspace dependencies are built before the projects that depend on them, provided the dependencies are correctly declared.
 
-For example, if `api` depends on `utils`, pnpm will build `utils` before `api`, provided the workspace dependency is declared correctly.
+## Code Quality and Formatting
+
+The repository uses shared ESLint and Prettier configurations to maintain consistent code quality and formatting across projects.
+
+### Prettier
+
+Prettier handles code formatting, with shared configuration and ignore rules maintained at the repository root.
+
+```bash
+# Format the entire repository
+pnpm format
+
+# Check formatting without modifying files
+pnpm format:check
+```
+
+### ESLint
+
+ESLint is configured at the repository root using the flat configuration format (`eslint.config.mjs`), with TypeScript support through `typescript-eslint`.
+
+```bash
+# Lint the entire repository
+pnpm lint
+
+# Automatically fix supported lint issues
+pnpm lint:fix
+```
+
+### Project-Level Commands
+
+Formatting and linting can also be executed for individual workspace projects not in place right now.
+
+```bash
+# Format individual projects
+pnpm --filter api format
+pnpm --filter app format
+
+# Lint individual projects
+pnpm --filter api lint
+pnpm --filter app lint
+```
+
+Each project can define its own formatting and linting scripts while reusing the shared root configurations.
+
+### Configuration
+
+- `.prettierrc` – Shared formatting rules.
+- `.prettierignore` – Files and directories excluded from formatting.
+- `eslint.config.mjs` – Shared ESLint rules and TypeScript support.
+- `eslint-config-prettier` – Prevents conflicts between ESLint and Prettier.
+
+Project-specific overrides can be added when applications require different environments or rules, such as Node.js for the API and browser globals for the frontend.
+
+## TypeScript Configuration
+
+A shared TypeScript configuration is maintained at the repository root.
+
+Projects can extend the base configuration and override project-specific settings when required.
+
+Example `tsconfig.json`:
+
+```json
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src"]
+}
+```
+
+### TypeScript Versions
+
+The root workspace maintains TypeScript and related tooling dependencies used by ESLint and other development tools.
+
+Individual applications and packages can declare their own TypeScript versions based on their requirements.
+
+For example:
+
+- Root: TypeScript 6.x for compatibility with the installed `typescript-eslint` version.
+- Individual projects: TypeScript 7.x, provided their build tools and dependencies support it.
+
+**Note:** `typescript-eslint` must support the TypeScript version used when linting a project. Having a different TypeScript version installed in an application does not automatically guarantee ESLint compatibility.
 
 ## Shared Packages
 
@@ -129,7 +217,7 @@ pnpm --filter utils build
 4. Import it into your application:
 
 ```typescript
-import { someUtility } from "utils";
+import { someUtility } from 'utils';
 ```
 
 ### Multiple Package Exports
@@ -190,34 +278,13 @@ Configure the exports in `packages/utils/package.json`:
 You can now import individual modules:
 
 ```typescript
-import { someUtility } from "utils";
-import { authenticate } from "utils/auth";
-import { createUser } from "utils/users";
-import { helper } from "utils/helpers";
+import { someUtility } from 'utils';
+import { authenticate } from 'utils/auth';
+import { createUser } from 'utils/users';
+import { helper } from 'utils/helpers';
 ```
 
 **Note:** The corresponding JavaScript and declaration files must exist in `dist` after building the package.
-
-## TypeScript Configuration
-
-A shared TypeScript configuration is maintained at the repository root.
-
-Projects can extend the base configuration and override project-specific settings when required.
-
-Example `tsconfig.json`:
-
-```json
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src"]
-}
-```
-
-This helps maintain consistent TypeScript settings across all applications and packages.
 
 ## Development
 
@@ -251,13 +318,9 @@ pnpm -r build
 
 The following improvements are planned to make this template more complete and production-ready.
 
-- [ ] **Code Formatting** – Set up Prettier with shared configuration.
-- [ ] **Node.js Version Pinning** – Add `.nvmrc` or `.node-version` to maintain a consistent Node.js version.
-- [ ] **Git Configuration** – Add `.gitattributes` and `.gitignore`.
 - [ ] **Express.js Starter Template** – Improve the API starter with a clean project structure and sensible defaults.
 - [ ] **React Starter Template** – Provide a ready-to-use frontend setup.
 - [ ] **Library Starter Template** – Add a reusable package template with TypeScript builds and declaration files.
-- [ ] **Validation Scripts** – Add a unified check script for builds, formatting, linting, and type checking.
 - [ ] **Docker Support** – Add Dockerfiles for applications and shared deployment configurations.
 - [ ] **Project Documentation** – Add individual README files for applications and shared packages.
 
